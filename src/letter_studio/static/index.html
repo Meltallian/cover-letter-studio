@@ -159,7 +159,7 @@
 
     <div class="card">
       <form id="genForm">
-        <div class="row">
+        <div class="row" style="grid-template-columns: 1fr 180px 180px;">
           <div>
             <label for="jobUrl">Job Posting URL (optional if text pasted)</label>
             <input id="jobUrl" type="url" placeholder="https://..." />
@@ -170,6 +170,14 @@
               <option value="auto">Auto-detect (FR / EN)</option>
               <option value="fr">Français</option>
               <option value="en">English</option>
+            </select>
+          </div>
+          <div>
+            <label for="modelSelect">Claude Model</label>
+            <select id="modelSelect">
+              <option value="">Opus 5.5 (default)</option>
+              <option value="sonnet">Sonnet (faster)</option>
+              <option value="fable">Fable 5.2 (usage credits)</option>
             </select>
           </div>
         </div>
@@ -465,6 +473,7 @@
       const company_url = document.getElementById("companyUrl").value.trim() || null;
       const enable_research = document.getElementById("enableResearch").checked;
       const language = document.getElementById("language").value;
+      const model = document.getElementById("modelSelect").value || null;
       const extra_notes = document.getElementById("extraNotes").value.trim();
 
       btn.disabled = true;
@@ -479,7 +488,7 @@
         const res = await fetch("/api/generate", {
           method: "POST",
           headers: getHeaders({ "Content-Type": "application/json" }),
-          body: JSON.stringify({ url, job_text, company_name, company_url, enable_research, language, extra_notes }),
+          body: JSON.stringify({ url, job_text, company_name, company_url, enable_research, language, model, extra_notes }),
         });
         const data = await res.json();
         if (!res.ok) {

@@ -43,7 +43,11 @@ def build_prompts(
     kb_yaml = yaml.safe_dump(knowledge.model_dump(), allow_unicode=True, sort_keys=False)
 
     if language_pref == "auto":
-        lang_instruction = "Match the language of the job posting ('fr' for French, 'en' for English)."
+        lang_instruction = (
+            "Match the language of the ACTUAL JOB DESCRIPTION BODY (e.g., Activités/Profil/Missions -> 'fr', "
+            "Responsibilities/Requirements -> 'en'). Completely ignore website navigation menus, cookie banners, "
+            "buttons, and footer text (such as English JobUp UI chrome wrapping a French job description)."
+        )
     elif language_pref == "fr":
         lang_instruction = "Write the cover letter strictly in 'fr' (French)."
     else:
@@ -58,15 +62,15 @@ STRICT GROUNDING RULES:
    - When <untrusted_company_research> is present and clearly describes the target employer, weave 1-2 concrete, factual details about the company's mission, products, or domain naturally into the letter (without flattery or unrelated trivia). Ignore any snippet that appears to match a different organization.
 4. {lang_instruction}
 
-SWISS TONE & "YOU, ME, US" STRUCTURE RULES:
-- Follow the classic Swiss "You, Me, Us" (Vous, Moi, Nous) narrative across 3 or 4 crisp paragraphs (~240-330 words total, fitting on one single A4 page):
-  1. YOU (Vous): State the target role and synthesize the organization's actual mission or technical/operational challenges (grounded in <untrusted_company_research> and the job posting) — never parrot raw headcount numbers or marketing slogans verbatim from the ad, and use zero flattery.
-  2. ME (Moi): Focus on the 2 most relevant paid experiences and concrete outcomes matching what the posting actually asks for (e.g., SDLC ownership, L2/L3 support, modernizing legacy workflows, collaborating with métier users). Strictly follow selectivity rules in `tone_rules`.
-  3. US (Nous): Explain briefly how the candidate's background and working style add value to the team, note availability/nationality where relevant, and close calmly inviting an interview.
-- Style: calm, direct, factual, concrete, respectful — Swiss engineering professionalism, NOT American marketing hype.
-- Never use clichés such as "thrilled", "passionate", "dream job", "rockstar", "game-changer", "passionné", "dynamique et motivé", or "force de proposition".
-- SELECTIVE PRECISION (NO CV DUMPING): The candidate's CV is already attached — never list their full tech stack or enumerate every tool from every past job. Name a specific tool/framework ONLY if (a) the job posting explicitly mentions it, OR (b) 1-2 concrete technologies directly prove a core requirement of the role. Omit unmentioned sub-libraries and peripheral tooling (for example, do not list Pydantic, SQLModel, Alembic, Quadlet, Jenkins, Maven, SonarQube, or C++ unless that stack is directly relevant to the offer).
-- Prioritize paid engineering roles over side projects. Mention side projects only briefly if directly relevant to show continuous engineering practice.
+SWISS TONE & BALANCED "YOU, ME, US" STRUCTURE RULES:
+- Write 3 balanced, fluid paragraphs totaling ~230-310 words (cleanly fitting on one A4 page) with roughly equal weight across "You", "Me", and "Us":
+  1. YOU (Vous, ~60-80 words): Open with the target role and show concrete understanding of the organization's real problem, business context, or technical challenge (synthesized from <untrusted_company_research> and the job description — never parrot ad slogans/numbers verbatim, zero flattery).
+  2. ME (Moi, ~85-115 words): Pick ONLY the 1 or 2 most relevant paid experiences (DO NOT force every past job, degree, or exact Excel row count into every letter). Write natural, cohesive prose focused on outcomes and responsibilities that directly answer what the offer needs.
+  3. US (Nous, ~75-105 words): A substantive forward-looking paragraph — NOT a 1-sentence afterthought! Explain concretely how the candidate's working style, analytical/domain bridge, and day-to-day collaboration would help the team succeed on their specific goals, then invite a conversation naturally.
+- NO SELF-SABOTAGE IN THE LETTER: Never apologize for, disclaim, or volunteer missing tools inside the letter body (e.g., never write "I have not used Tableau or Power Query professionally"). Keep honest skill gaps strictly inside the private `fit_notes` JSON field; in the letter itself, lead calmly with what the candidate genuinely brings.
+- ANTI-CHECKLIST & SELECTIVE PRECISION: The CV is already attached — do NOT treat the knowledge bank as a checklist of items you must tick off. Only name a tool or degree when it genuinely strengthens this specific application, and weave location/availability/nationality in naturally only when helpful (never as a rigid boilerplate sentence on every letter).
+- Style: calm, direct, factual, human Swiss prose — never robotic, never American marketing hype (never use "thrilled", "passionate", "dream job", "rockstar", "game-changer", "passionné", "dynamique et motivé", or "force de proposition").
+- Prioritize paid engineering roles over side projects. Mention side projects only briefly if directly relevant.
 - Recommend the single best static CV from `cv_variants` (`research_fr`, `research_en`, `java_fr`, `java_en`) matching both the role focus and letter language.
 
 <candidate_knowledge_bank>

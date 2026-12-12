@@ -33,12 +33,13 @@ class ClaudeCliProvider(LlmProvider):
         system_prompt: str,
         user_prompt: str,
         json_schema: dict[str, Any],
+        model: str | None = None,
     ) -> dict[str, Any]:
         cmd = [
             self.claude_bin,
             "-p",
             "--model",
-            self.model,
+            (model or self.model),
             "--tools",
             "",
             "--restricted",

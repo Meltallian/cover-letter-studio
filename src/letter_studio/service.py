@@ -26,6 +26,7 @@ class GenerateRequest(BaseModel):
     company_url: str | None = None
     enable_research: bool = True
     language: Literal["auto", "fr", "en"] = "auto"
+    model: Literal["opus", "sonnet", "fable"] | None = None
     extra_notes: str = ""
 
 
@@ -118,6 +119,7 @@ class LetterService:
             system_prompt=sys_prompt,
             user_prompt=user_prompt,
             json_schema=CoverLetterDraft.model_json_schema(),
+            model=req.model,
         )
         draft = CoverLetterDraft.model_validate(raw_draft)
         warnings = validate_draft(draft, knowledge)

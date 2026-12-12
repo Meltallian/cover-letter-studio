@@ -34,5 +34,6 @@ class LlmProvider(ABC):
         system_prompt: str,
         user_prompt: str,
         json_schema: dict[str, Any],
+        model: str | None = None,
     ) -> dict[str, Any]:
         """Generate structured JSON matching `json_schema`."""

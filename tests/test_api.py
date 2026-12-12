@@ -17,6 +17,7 @@ class _MockLlmProvider(LlmProvider):
         system_prompt: str,
         user_prompt: str,
         json_schema: dict[str, Any],
+        model: str | None = None,
     ) -> dict[str, Any]:
         return {
             "language": "en",
@@ -91,7 +92,7 @@ def test_api_with_company_research(tmp_path: Path, monkeypatch):
     captured_prompts: list[str] = []
 
     class _CapturingLlm(LlmProvider):
-        async def generate(self, *, system_prompt: str, user_prompt: str, json_schema):
+        async def generate(self, *, system_prompt: str, user_prompt: str, json_schema, model: str | None = None):
             captured_prompts.append(user_prompt)
             return {
                 "language": "en",

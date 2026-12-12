@@ -48,12 +48,14 @@ async def test_claude_cli_provider_flags_and_structured_output(monkeypatch):
         system_prompt="SYS",
         user_prompt="USER_PROMPT",
         json_schema={"type": "object"},
+        model="sonnet",
     )
     assert out == {"company_name": "UNIL", "language": "fr"}
 
     cmd = captured["cmd"]
     assert "--tools" in cmd and cmd[cmd.index("--tools") + 1] == ""
     assert "--restricted" in cmd
+    assert cmd[cmd.index("--model") + 1] == "sonnet"
     assert "--strict-mcp-config" in cmd
     assert "--no-session-persistence" in cmd
     assert captured["kwargs"]["env"]["CLAUDE_CODE_OAUTH_TOKEN"] == "tok-123"

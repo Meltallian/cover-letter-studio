@@ -36,8 +36,12 @@ def test_guardrails_reject_forbidden_claims_and_warn_on_hype():
     sys_p, usr_p = build_prompts(kb, "Python role in Lausanne", language_pref="en")
     assert "Alex Martin" in sys_p
     assert "<untrusted_job_posting>" in usr_p
-    assert "You, Me, Us" in sys_p
-    assert "NO CV DUMPING" in sys_p
+    assert "YOU, ME, US" in sys_p.upper()
+    assert "NO SELF-SABOTAGE" in sys_p
+    assert "US (Nous" in sys_p
+    _, usr_auto = build_prompts(kb, "Activités: développeur", language_pref="auto")
+    sys_auto, _ = build_prompts(kb, "Activités: développeur", language_pref="auto")
+    assert "ACTUAL JOB DESCRIPTION BODY" in sys_auto
 
     ok_warnings = validate_draft(_draft(), kb)
     assert ok_warnings == []
