@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cover Letter Studio</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --ink: #1a202c;
+      --muted: #52606d;
+      --accent: #1f2f3a;
+      --accent-soft: #eef2f6;
+      --border: #d9e2ec;
+      --ok: #0f766e;
+      --warn: #b45309;
+      --err: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 920px; margin: 28px auto; padding: 0 18px 48px; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    h1 { margin: 0; font-size: 1.45rem; color: var(--accent); letter-spacing: -0.01em; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--accent); }
+    input[type="text"], input[type="password"], input[type="url"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font: inherit;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--ink);
+    }
+    textarea { min-height: 150px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { outline: 2px solid #9fb3c8; border-color: var(--accent); }
+    .row { display: grid; grid-template-columns: 1fr 200px; gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+    .field { margin-bottom: 14px; }
+    .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    button {
+      border: 0;
+      border-radius: 7px;
+      padding: 10px 16px;
+      font: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.secondary { background: var(--accent-soft); color: var(--accent); }
+    button.danger { background: #fee2e2; color: var(--err); padding: 6px 10px; font-size: 0.82rem; }
+    .status { font-size: 0.88rem; color: var(--muted); }
+    .error-box {
+      padding: 10px 12px;
+      border-radius: 7px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: var(--err);
+      font-size: 0.9rem;
+      margin-top: 12px;
+      display: none;
+    }
+    .warn-box {
+      padding: 10px 12px;
+      border-radius: 7px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: var(--warn);
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+    }
+    .cv-pill {
+      display: inline-block;
+      padding: 5px 11px;
+      border-radius: 6px;
+      background: #ecfdf5;
+      color: var(--ok);
+      font-weight: 600;
+      font-size: 0.86rem;
+      border: 1px solid #a7f3d0;
+    }
+    .preview {
+      background: #fafbfc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin: 14px 0;
+      white-space: pre-wrap;
+      font-size: 0.94rem;
+    }
+    .recent-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .recent-item:last-child { border-bottom: 0; }
+    .hidden { display: none; }
+    ul.notes { margin: 8px 0 0 18px; padding: 0; font-size: 0.88rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Cover Letter Studio</h1>
+        <div class="sub">Swiss-tone, grounded cover letters in DOCX &amp; PDF from a job URL or description</div>
+      </div>
+      <span id="authBadge" class="badge">Checking auth...</span>
+    </header>
+
+    <div id="tokenCard" class="card hidden">
+      <div class="field" style="margin-bottom:10px;">
+        <label for="apiToken">API Token (Bearer)</label>
+        <div class="row" style="grid-template-columns: 1fr auto; margin-bottom:0;">
+          <input id="apiToken" type="password" placeholder="Paste API_TOKEN from VM .env" />
+          <button type="button" id="saveTokenBtn">Unlock</button>
+        </div>
+      </div>
+      <div class="sub">Stored only in this browser tab's sessionStorage.</div>
+    </div>
+
+    <div class="card">
+      <form id="genForm">
+        <div class="row">
+          <div>
+            <label for="jobUrl">Job Posting URL (optional if text pasted)</label>
+            <input id="jobUrl" type="url" placeholder="https://..." />
+          </div>
+          <div>
+            <label for="language">Language</label>
+            <select id="language">
+              <option value="auto">Auto-detect (FR / EN)</option>
+              <option value="fr">Français</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="jobText">Job Description Text (optional if URL works; paste here if site blocks scraping)</label>
+          <textarea id="jobText" placeholder="Paste job description here, or leave blank to fetch from the URL above..."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="extraNotes">Optional Angle / Emphasis</label>
+          <input id="extraNotes" type="text" placeholder="e.g., Emphasize Rocky Linux / Podman migration or Groupe Mutuel Java CI/CD" />
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="genBtn">Generate DOCX &amp; PDF</button>
+          <span id="statusText" class="status"></span>
+        </div>
+        <div id="errorBox" class="error-box"></div>
+      </form>
+    </div>
+
+    <div id="resultCard" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:12px;">
+        <div>
+          <h2 id="resTitle" style="margin:0; font-size:1.15rem;"></h2>
+          <div id="resMeta" class="sub"></div>
+        </div>
+        <div class="actions">
+          <button type="button" id="dlDocxBtn">Download .DOCX</button>
+          <button type="button" id="dlPdfBtn">Download .PDF</button>
+          <button type="button" id="copyBtn" class="secondary">Copy Text</button>
+        </div>
+      </div>
+
+      <div id="warnBox" class="warn-box hidden"></div>
+
+      <div style="margin-bottom:10px;">
+        <span id="cvBadge" class="cv-pill"></span>
+        <span id="cvReason" class="sub" style="margin-left:8px;"></span>
+      </div>
+
+      <div id="fitNotesWrap" class="hidden" style="margin-bottom:10px;">
+        <strong style="font-size:0.86rem;">Fit notes (private):</strong>
+        <ul id="fitNotes" class="notes"></ul>
+      </div>
+
+      <div id="letterPreview" class="preview"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong style="font-size:0.95rem;">Recent Letters</strong>
+        <button type="button" id="refreshBtn" class="secondary" style="padding:6px 10px; font-size:0.82rem;">Refresh</button>
+      </div>
+      <div id="recentList" class="sub">No letters generated yet.</div>
+    </div>
+  </div>
+
+  <script>
+    const TOKEN_KEY = "letter_studio_api_token";
+    let currentRecord = null;
+    let timerId = null;
+
+    function getHeaders(extra = {}) {
+      const tok = sessionStorage.getItem(TOKEN_KEY) || "";
+      const h = { ...extra };
+      if (tok) h["Authorization"] = `Bearer ${tok}`;
+      return h;
+    }
+
+    async function checkAuth() {
+      const badge = document.getElementById("authBadge");
+      const tokenCard = document.getElementById("tokenCard");
+      try {
+        const res = await fetch("/api/auth/me", { headers: getHeaders() });
+        if (res.ok) {
+          const data = await res.json();
+          badge.textContent = `Authenticated (${data.principal})`;
+          tokenCard.classList.add("hidden");
+          await loadRecent();
+          return true;
+        }
+      } catch (_) {}
+      badge.textContent = "Locked (token required)";
+      tokenCard.classList.remove("hidden");
+      return false;
+    }
+
+    document.getElementById("saveTokenBtn").addEventListener("click", async () => {
+      const val = document.getElementById("apiToken").value.trim();
+      if (!val) return;
+      sessionStorage.setItem(TOKEN_KEY, val);
+      await checkAuth();
+    });
+
+    async function downloadProtected(url, filename) {
+      const res = await fetch(url, { headers: getHeaders() });
+      if (!res.ok) {
+        alert("Download failed (" + res.status + ")");
+        return;
+      }
+      const blob = await res.blob();
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+    }
+
+    function formatPreview(rec) {
+      const d = rec.draft;
+      return [
+        (d.recipient_lines && d.recipient_lines.length ? d.recipient_lines : [d.company_name]).join("\n"),
+        "",
+        d.subject,
+        "",
+        d.salutation,
+        "",
+        ...d.paragraphs.flatMap(p => [p, ""]),
+        d.closing,
+      ].join("\n");
+    }
+
+    function showResult(rec) {
+      currentRecord = rec;
+      const d = rec.draft;
+      document.getElementById("resultCard").classList.remove("hidden");
+      document.getElementById("resTitle").textContent = `${d.job_title} — ${d.company_name}`;
+      document.getElementById("resMeta").textContent = `Language: ${d.language.toUpperCase()} · File: ${rec.filename_base}`;
+
+      const cvLabels = {
+        research_fr: "CV: Research / Python (FR)",
+        research_en: "CV: Research / Python (EN)",
+        java_fr: "CV: Java / Backend (FR)",
+        java_en: "CV: Java / Backend (EN)",
+      };
+      document.getElementById("cvBadge").textContent = cvLabels[d.recommended_cv] || d.recommended_cv;
+      document.getElementById("cvReason").textContent = d.recommended_cv_reason;
+
+      const warnBox = document.getElementById("warnBox");
+      if (rec.warnings && rec.warnings.length) {
+        warnBox.textContent = "Warnings: " + rec.warnings.join(" | ");
+        warnBox.classList.remove("hidden");
+      } else {
+        warnBox.classList.add("hidden");
+      }
+
+      const fitWrap = document.getElementById("fitNotesWrap");
+      const fitList = document.getElementById("fitNotes");
+      fitList.innerHTML = "";
+      if (d.fit_notes && d.fit_notes.length) {
+        d.fit_notes.forEach(n => {
+          const li = document.createElement("li");
+          li.textContent = n;
+          fitList.appendChild(li);
+        });
+        fitWrap.classList.remove("hidden");
+      } else {
+        fitWrap.classList.add("hidden");
+      }
+
+      document.getElementById("letterPreview").textContent = formatPreview(rec);
+    }
+
+    document.getElementById("dlDocxBtn").addEventListener("click", () => {
+      if (currentRecord) downloadProtected(currentRecord.docx_url, currentRecord.filename_base + ".docx");
+    });
+    document.getElementById("dlPdfBtn").addEventListener("click", () => {
+      if (currentRecord) downloadProtected(currentRecord.pdf_url, currentRecord.filename_base + ".pdf");
+    });
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      if (!currentRecord) return;
+      await navigator.clipboard.writeText(formatPreview(currentRecord));
+      document.getElementById("copyBtn").textContent = "Copied";
+      setTimeout(() => (document.getElementById("copyBtn").textContent = "Copy Text"), 1500);
+    });
+
+    async function loadRecent() {
+      const container = document.getElementById("recentList");
+      const res = await fetch("/api/letters", { headers: getHeaders() });
+      if (!res.ok) return;
+      const items = await res.json();
+      if (!items.length) {
+        container.textContent = "No letters generated yet.";
+        return;
+      }
+      container.innerHTML = "";
+      items.forEach(rec => {
+        const row = document.createElement("div");
+        row.className = "recent-item";
+
+        const info = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = `${rec.draft.job_title} @ ${rec.draft.company_name}`;
+        const meta = document.createElement("div");
+        meta.className = "sub";
+        meta.textContent = `${rec.draft.language.toUpperCase()} · ${rec.draft.recommended_cv} · ${rec.created_at.slice(0, 16).replace("T", " ")} UTC`;
+        info.appendChild(title);
+        info.appendChild(meta);
+
+        const btns = document.createElement("div");
+        btns.className = "actions";
+
+        const viewBtn = document.createElement("button");
+        viewBtn.type = "button";
+        viewBtn.className = "secondary";
+        viewBtn.textContent = "View";
+        viewBtn.style.padding = "6px 10px";
+        viewBtn.style.fontSize = "0.82rem";
+        viewBtn.onclick = () => showResult(rec);
+
+        const dBtn = document.createElement("button");
+        dBtn.type = "button";
+        dBtn.textContent = "DOCX";
+        dBtn.style.padding = "6px 10px";
+        dBtn.style.fontSize = "0.82rem";
+        dBtn.onclick = () => downloadProtected(rec.docx_url, rec.filename_base + ".docx");
+
+        const pBtn = document.createElement("button");
+        pBtn.type = "button";
+        pBtn.textContent = "PDF";
+        pBtn.style.padding = "6px 10px";
+        pBtn.style.fontSize = "0.82rem";
+        pBtn.onclick = () => downloadProtected(rec.pdf_url, rec.filename_base + ".pdf");
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "danger";
+        delBtn.textContent = "Delete";
+        delBtn.onclick = async () => {
+          await fetch(`/api/letters/${rec.letter_id}`, { method: "DELETE", headers: getHeaders() });
+          await loadRecent();
+        };
+
+        btns.append(viewBtn, dBtn, pBtn, delBtn);
+        row.append(info, btns);
+        container.appendChild(row);
+      });
+    }
+
+    document.getElementById("refreshBtn").addEventListener("click", loadRecent);
+
+    document.getElementById("genForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById("errorBox");
+      const statusText = document.getElementById("statusText");
+      const btn = document.getElementById("genBtn");
+      errBox.style.display = "none";
+
+      const url = document.getElementById("jobUrl").value.trim() || null;
+      const job_text = document.getElementById("jobText").value.trim() || null;
+      const language = document.getElementById("language").value;
+      const extra_notes = document.getElementById("extraNotes").value.trim();
+
+      btn.disabled = true;
+      const started = Date.now();
+      statusText.textContent = "Generating with Claude Opus (0s)...";
+      timerId = setInterval(() => {
+        const s = Math.floor((Date.now() - started) / 1000);
+        statusText.textContent = `Generating with Claude Opus (${s}s)...`;
+      }, 1000);
+
+      try {
+        const res = await fetch("/api/generate", {
+          method: "POST",
+          headers: getHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ url, job_text, language, extra_notes }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || `Request failed (${res.status})`);
+        }
+        showResult(data);
+        await loadRecent();
+        statusText.textContent = "Done.";
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.style.display = "block";
+        statusText.textContent = "";
+        if (err.message.toLowerCase().includes("paste")) {
+          document.getElementById("jobText").focus();
+        }
+      } finally {
+        clearInterval(timerId);
+        btn.disabled = false;
+      }
+    });
+
+    checkAuth();
+  </script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+[Unit]
+Description=Cover Letter Studio - FastAPI + Locked-Down Claude CLI DOCX/PDF Generator
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/cover-letter-studio
+EnvironmentFile=/home/ubuntu/cover-letter-studio/.env
+Environment=PATH=/home/ubuntu/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/home/ubuntu/cover-letter-studio/.venv/bin/uvicorn letter_studio.app:create_app --factory --host 127.0.0.1 --port 8010
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

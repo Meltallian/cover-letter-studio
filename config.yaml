@@ -1,0 +1,14 @@
+llm:
+  provider: claude_cli
+  model: opus
+  timeout_seconds: 90
+  max_concurrent: 2
+
+renderer:
+  libreoffice_bin: soffice
+  font_name: "Liberation Sans"
+  pdf_timeout_seconds: 45
+
+fetcher:
+  timeout_seconds: 12
+  max_bytes: 2097152

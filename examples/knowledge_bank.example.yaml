@@ -1,0 +1,79 @@
+identity:
+  full_name: "Alex Martin"
+  location: "Lausanne, Switzerland"
+  email: "alex.martin@example.ch"
+  phone: "+41 79 000 00 00"
+  github: "github.com/alex-martin"
+  linkedin: "linkedin.com/in/alex-martin"
+
+languages:
+  - "French (Native)"
+  - "English (C1)"
+
+availability: "Immediate"
+nationality: "Swiss"
+
+narrative: >
+  Trained in life sciences before transitioning into backend software engineering.
+  Focused on reliable Python/Java services, reproducible data pipelines, and containerized Linux deployments.
+
+tone_rules:
+  - "Direct, calm, factual Swiss engineering tone — no American hype or superlatives."
+  - "Prioritize paid engineering experience over side projects."
+  - "Keep cover letter concise enough to fit cleanly on one A4 page (3-4 paragraphs)."
+
+forbidden_claims:
+  - "Kubernetes"
+  - "AWS"
+  - "Azure"
+  - "GCP"
+  - "SAP"
+  - ".NET"
+  - "PHP"
+
+allowed_skills:
+  - "Python"
+  - "FastAPI"
+  - "Django"
+  - "Java"
+  - "Spring Boot"
+  - "SQL"
+  - "Docker"
+  - "Linux"
+  - "Git"
+
+experiences:
+  - role: "Python Backend Developer"
+    company: "Example Research Institute"
+    period: "Feb 2026 - Aug 2026"
+    location: "Lausanne"
+    category: "paid"
+    highlights:
+      - "Built a centralized FastAPI REST API replacing manual local-file workflows."
+      - "Containerized services on Rocky Linux using rootless Podman and systemd."
+
+education:
+  - degree: "MSc in Biology"
+    institution: "University of Lausanne"
+    period: "2017 - 2019"
+    highlights:
+      - "Quantitative data analysis and statistical modeling in R."
+
+side_projects:
+  - name: "Example CLI Tool"
+    summary: "Small automation utility maintained on Linux."
+    stack: ["Python", "SQLite"]
+
+cv_variants:
+  - id: "research_fr"
+    label: "Research / Python Backend (FR)"
+    when_to_use: "French roles in Python, FastAPI/Django, DevOps/Linux, academic or bio/data engineering."
+  - id: "research_en"
+    label: "Research / Python Backend (EN)"
+    when_to_use: "English roles in Python, FastAPI/Django, DevOps/Linux, academic or bio/data engineering."
+  - id: "java_fr"
+    label: "Java / Backend Systems (FR)"
+    when_to_use: "French roles in Java, Spring Boot, enterprise backend, CI/CD, or generalist backend."
+  - id: "java_en"
+    label: "Java / Backend Systems (EN)"
+    when_to_use: "English roles in Java, Spring Boot, enterprise backend, CI/CD, or generalist backend."
