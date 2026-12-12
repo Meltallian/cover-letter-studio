@@ -37,6 +37,7 @@ def test_guardrails_reject_forbidden_claims_and_warn_on_hype():
     assert "Alex Martin" in sys_p
     assert "<untrusted_job_posting>" in usr_p
     assert "You, Me, Us" in sys_p
+    assert "NO CV DUMPING" in sys_p
 
     ok_warnings = validate_draft(_draft(), kb)
     assert ok_warnings == []

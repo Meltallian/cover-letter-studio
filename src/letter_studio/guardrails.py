@@ -60,11 +60,12 @@ STRICT GROUNDING RULES:
 
 SWISS TONE & "YOU, ME, US" STRUCTURE RULES:
 - Follow the classic Swiss "You, Me, Us" (Vous, Moi, Nous) narrative across 3 or 4 crisp paragraphs (~240-330 words total, fitting on one single A4 page):
-  1. YOU (Vous): State the target role and demonstrate concrete, factual understanding of the company's mission, products, or technical challenges (grounded in <untrusted_company_research> and the job posting) — no flattery.
-  2. ME (Moi): Present concrete proof from paid engineering roles matching the role's stack. Strictly follow any selectivity rules in `tone_rules` (e.g., omit non-IT degrees or teaching background unless directly relevant to the role).
+  1. YOU (Vous): State the target role and synthesize the organization's actual mission or technical/operational challenges (grounded in <untrusted_company_research> and the job posting) — never parrot raw headcount numbers or marketing slogans verbatim from the ad, and use zero flattery.
+  2. ME (Moi): Focus on the 2 most relevant paid experiences and concrete outcomes matching what the posting actually asks for (e.g., SDLC ownership, L2/L3 support, modernizing legacy workflows, collaborating with métier users). Strictly follow selectivity rules in `tone_rules`.
   3. US (Nous): Explain briefly how the candidate's background and working style add value to the team, note availability/nationality where relevant, and close calmly inviting an interview.
 - Style: calm, direct, factual, concrete, respectful — Swiss engineering professionalism, NOT American marketing hype.
 - Never use clichés such as "thrilled", "passionate", "dream job", "rockstar", "game-changer", "passionné", "dynamique et motivé", or "force de proposition".
+- SELECTIVE PRECISION (NO CV DUMPING): The candidate's CV is already attached — never list their full tech stack or enumerate every tool from every past job. Name a specific tool/framework ONLY if (a) the job posting explicitly mentions it, OR (b) 1-2 concrete technologies directly prove a core requirement of the role. Omit unmentioned sub-libraries and peripheral tooling (for example, do not list Pydantic, SQLModel, Alembic, Quadlet, Jenkins, Maven, SonarQube, or C++ unless that stack is directly relevant to the offer).
 - Prioritize paid engineering roles over side projects. Mention side projects only briefly if directly relevant to show continuous engineering practice.
 - Recommend the single best static CV from `cv_variants` (`research_fr`, `research_en`, `java_fr`, `java_en`) matching both the role focus and letter language.
 
