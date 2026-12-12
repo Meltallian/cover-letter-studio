@@ -8,6 +8,7 @@
 
 - `src/letter_studio/config.py`: `KnowledgeBank`, `AppConfig`, `EnvSettings`
 - `src/letter_studio/security.py`: SSRF IP/DNS validation (`validate_external_url`), Bearer + Cloudflare Access RS256 JWT auth (`authenticate_request`)
+- `src/letter_studio/researcher.py`: Best-effort, SSRF-safe company research across Wikipedia, Wikidata/official website, and DuckDuckGo HTML snippets (`infer_company_target`, `research_company`)
 - `src/letter_studio/fetcher.py`: Redirect-hop-checked HTTP fetcher + JSON-LD `JobPosting` / HTML extraction + bot-block detection
 - `src/letter_studio/llm/base.py` & `claude_cli.py`: Pluggable `LlmProvider` + locked-down `claude -p --model opus` subprocess runner
 - `src/letter_studio/guardrails.py`: Grounded prompt builder + `forbidden_claims` & hype cliché checks

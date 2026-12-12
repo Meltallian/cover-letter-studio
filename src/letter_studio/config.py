@@ -79,10 +79,16 @@ class FetcherConfig(BaseModel):
     max_bytes: int = Field(default=2_097_152, ge=65_536, le=10_485_760)
 
 
+class ResearchConfig(BaseModel):
+    enabled: bool = True
+    timeout_seconds: int = Field(default=8, ge=3, le=30)
+
+
 class AppConfig(BaseModel):
     llm: LlmConfig = Field(default_factory=LlmConfig)
     renderer: RendererConfig = Field(default_factory=RendererConfig)
     fetcher: FetcherConfig = Field(default_factory=FetcherConfig)
+    research: ResearchConfig = Field(default_factory=ResearchConfig)
 
 
 class EnvSettings(BaseSettings):

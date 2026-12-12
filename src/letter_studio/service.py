@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import os
 import shutil
 import uuid
@@ -16,12 +15,16 @@ from letter_studio.fetcher import FetchedJob, fetch_job_from_url
 from letter_studio.guardrails import build_prompts, validate_draft
 from letter_studio.llm.base import CoverLetterDraft, LlmProvider
 from letter_studio.renderer import convert_docx_to_pdf, render_docx
+from letter_studio.researcher import CompanyResearch, infer_company_target, research_company
 from letter_studio.security import sanitize_filename_part, validate_letter_id
 
 
 class GenerateRequest(BaseModel):
     url: str | None = None
     job_text: str | None = None
+    company_name: str | None = None
+    company_url: str | None = None
+    enable_research: bool = True
     language: Literal["auto", "fr", "en"] = "auto"
     extra_notes: str = ""
 
@@ -33,12 +36,13 @@ class LetterRecord(BaseModel):
     filename_base: str
     draft: CoverLetterDraft
     warnings: list[str]
+    company_research: CompanyResearch | None = None
     docx_url: str
     pdf_url: str
 
 
 class LetterService:
-    """Coordinates job ingestion, grounded LLM drafting, DOCX/PDF rendering, and storage."""
+    """Coordinates job ingestion, company research, grounded LLM drafting, DOCX/PDF rendering, and storage."""
 
     def __init__(
         self,
@@ -58,18 +62,19 @@ class LetterService:
         raw_text = (req.job_text or "").strip()
         fetched: FetchedJob | None = None
 
+        http_headers = {
+            "User-Agent": (
+                "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+            ),
+            "Accept-Language": "fr-CH,fr;q=0.9,en;q=0.8",
+        }
+
         if not raw_text:
             if not raw_url:
                 raise ValueError("Provide either a job posting URL or pasted job description text.")
             timeout = httpx.Timeout(float(self.app_config.fetcher.timeout_seconds))
-            headers = {
-                "User-Agent": (
-                    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-                    "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
-                ),
-                "Accept-Language": "fr-CH,fr;q=0.9,en;q=0.8",
-            }
-            async with httpx.AsyncClient(timeout=timeout, verify=True, headers=headers) as client:
+            async with httpx.AsyncClient(timeout=timeout, verify=True, headers=http_headers) as client:
                 fetched = await fetch_job_from_url(
                     client,
                     raw_url,
@@ -79,12 +84,34 @@ class LetterService:
         else:
             job_text = raw_text[:12000]
 
+        company_research: CompanyResearch | None = None
+        if req.enable_research and self.app_config.research.enabled:
+            comp_name, comp_url = infer_company_target(
+                url=raw_url,
+                job_text=job_text,
+                fetched=fetched,
+                explicit_company=req.company_name,
+                explicit_company_url=req.company_url,
+            )
+            if comp_name or comp_url:
+                res_timeout = httpx.Timeout(float(self.app_config.research.timeout_seconds))
+                async with httpx.AsyncClient(timeout=res_timeout, verify=True, headers=http_headers) as rclient:
+                    res = await research_company(
+                        rclient,
+                        company_name=comp_name,
+                        company_url=comp_url,
+                        language_hint="fr" if req.language == "fr" else "en",
+                    )
+                if res.summary_text or res.sources_used or res.company_name:
+                    company_research = res
+
         sys_prompt, user_prompt = build_prompts(
             knowledge,
             job_text,
             source_url=raw_url,
             language_pref=req.language,
             extra_notes=req.extra_notes,
+            company_research=company_research,
         )
 
         raw_draft = await self.llm_provider.generate(
@@ -129,6 +156,7 @@ class LetterService:
             filename_base=filename_base,
             draft=draft,
             warnings=warnings,
+            company_research=company_research,
             docx_url=f"/api/letters/{letter_id}/docx",
             pdf_url=f"/api/letters/{letter_id}/pdf",
         )

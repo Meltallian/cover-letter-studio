@@ -28,6 +28,7 @@ class FetchedJob(BaseModel):
     url: str
     title: str = ""
     company: str = ""
+    company_url: str | None = None
     location: str = ""
     text: str
 
@@ -66,6 +67,13 @@ def parse_job_html(url: str, body_html: str) -> FetchedJob:
                 title = _clean_text(str(obj.get("title") or ""))
                 org = obj.get("hiringOrganization")
                 company = _clean_text(org.get("name") if isinstance(org, dict) else str(org or ""))
+                company_url: str | None = None
+                if isinstance(org, dict):
+                    same_as = org.get("sameAs") or org.get("url")
+                    if isinstance(same_as, list) and same_as:
+                        same_as = same_as[0]
+                    if isinstance(same_as, str) and same_as.strip().startswith(("http://", "https://")):
+                        company_url = same_as.strip()
                 loc_obj = obj.get("jobLocation")
                 location = ""
                 if isinstance(loc_obj, dict):
@@ -94,6 +102,7 @@ def parse_job_html(url: str, body_html: str) -> FetchedJob:
                         url=url,
                         title=title,
                         company=company,
+                        company_url=company_url,
                         location=location,
                         text="\n".join(parts)[:12000],
                     )

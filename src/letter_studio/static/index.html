@@ -174,9 +174,27 @@
           </div>
         </div>
 
+        <div class="row" style="grid-template-columns: 1fr 1fr;">
+          <div>
+            <label for="companyName">Company Name (optional — auto-detected)</label>
+            <input id="companyName" type="text" placeholder="e.g., Swissquote, Nexthink, UNIL" />
+          </div>
+          <div>
+            <label for="companyUrl">Company Website URL (optional)</label>
+            <input id="companyUrl" type="url" placeholder="https://www.company.ch" />
+          </div>
+        </div>
+
         <div class="field">
           <label for="jobText">Job Description Text (optional if URL works; paste here if site blocks scraping)</label>
           <textarea id="jobText" placeholder="Paste job description here, or leave blank to fetch from the URL above..."></textarea>
+        </div>
+
+        <div class="field">
+          <label style="display:flex; align-items:center; gap:8px; font-weight:500; cursor:pointer;">
+            <input id="enableResearch" type="checkbox" checked style="width:auto;" />
+            Research company context automatically (Wikipedia, official site, web snippets)
+          </label>
         </div>
 
         <div class="field">
@@ -210,6 +228,14 @@
       <div style="margin-bottom:10px;">
         <span id="cvBadge" class="cv-pill"></span>
         <span id="cvReason" class="sub" style="margin-left:8px;"></span>
+      </div>
+
+      <div id="researchWrap" class="hidden" style="margin-bottom:10px; padding:10px 12px; background:#f8fafc; border:1px solid var(--border); border-radius:7px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong style="font-size:0.86rem;">Company Context Used</strong>
+          <span id="researchSources" class="sub" style="font-size:0.8rem;"></span>
+        </div>
+        <div id="researchText" class="sub" style="margin-top:6px; white-space:pre-wrap; font-size:0.83rem;"></div>
       </div>
 
       <div id="fitNotesWrap" class="hidden" style="margin-bottom:10px;">
@@ -334,6 +360,17 @@
         fitWrap.classList.add("hidden");
       }
 
+      const resWrap = document.getElementById("researchWrap");
+      const r = rec.company_research;
+      if (r && r.summary_text) {
+        document.getElementById("researchSources").textContent =
+          `${r.company_name || ""} · sources: ${(r.sources_used || []).join(", ") || "none"}`;
+        document.getElementById("researchText").textContent = r.summary_text;
+        resWrap.classList.remove("hidden");
+      } else {
+        resWrap.classList.add("hidden");
+      }
+
       document.getElementById("letterPreview").textContent = formatPreview(rec);
     }
 
@@ -424,22 +461,25 @@
 
       const url = document.getElementById("jobUrl").value.trim() || null;
       const job_text = document.getElementById("jobText").value.trim() || null;
+      const company_name = document.getElementById("companyName").value.trim() || null;
+      const company_url = document.getElementById("companyUrl").value.trim() || null;
+      const enable_research = document.getElementById("enableResearch").checked;
       const language = document.getElementById("language").value;
       const extra_notes = document.getElementById("extraNotes").value.trim();
 
       btn.disabled = true;
       const started = Date.now();
-      statusText.textContent = "Generating with Claude Opus (0s)...";
+      statusText.textContent = "Researching & generating with Claude Opus (0s)...";
       timerId = setInterval(() => {
         const s = Math.floor((Date.now() - started) / 1000);
-        statusText.textContent = `Generating with Claude Opus (${s}s)...`;
+        statusText.textContent = `Researching & generating with Claude Opus (${s}s)...`;
       }, 1000);
 
       try {
         const res = await fetch("/api/generate", {
           method: "POST",
           headers: getHeaders({ "Content-Type": "application/json" }),
-          body: JSON.stringify({ url, job_text, language, extra_notes }),
+          body: JSON.stringify({ url, job_text, company_name, company_url, enable_research, language, extra_notes }),
         });
         const data = await res.json();
         if (!res.ok) {

@@ -12,3 +12,7 @@ renderer:
 fetcher:
   timeout_seconds: 12
   max_bytes: 2097152
+
+research:
+  enabled: true
+  timeout_seconds: 8
