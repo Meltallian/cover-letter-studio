@@ -4,6 +4,7 @@ import hmac
 import ipaddress
 import re
 import socket
+import unicodedata
 from functools import lru_cache
 from urllib.parse import urlparse
 
@@ -29,9 +30,13 @@ def validate_letter_id(letter_id: str) -> str:
     return letter_id
 
 
-def sanitize_filename_part(value: str, fallback: str = "Letter") -> str:
-    cleaned = _SAFE_FILENAME_RE.sub("_", value.strip()).strip("_.")
-    return cleaned[:48] or fallback
+def sanitize_filename_part(value: str, fallback: str = "letter", max_len: int = 64) -> str:
+    normalized = unicodedata.normalize("NFKD", value.strip())
+    ascii_only = "".join(ch for ch in normalized if not unicodedata.combining(ch))
+    ascii_only = ascii_only.encode("ascii", "ignore").decode("ascii")
+    cleaned = _SAFE_FILENAME_RE.sub("_", ascii_only)
+    cleaned = re.sub(r"_+", "_", cleaned).strip("_.")
+    return cleaned[:max_len].strip("_.") or fallback
 
 
 def _is_forbidden_ip(ip_str: str) -> bool:

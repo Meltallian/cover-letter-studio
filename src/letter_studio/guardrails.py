@@ -71,6 +71,7 @@ SWISS TONE & BALANCED "YOU, ME, US" STRUCTURE RULES:
 - ANTI-CHECKLIST & SELECTIVE PRECISION: The CV is already attached — do NOT treat the knowledge bank as a checklist of items you must tick off. Only name a tool or degree when it genuinely strengthens this specific application, and weave location/availability/nationality in naturally only when helpful (never as a rigid boilerplate sentence on every letter).
 - Style: calm, direct, factual, human Swiss prose — never robotic, never American marketing hype (never use "thrilled", "passionate", "dream job", "rockstar", "game-changer", "passionné", "dynamique et motivé", or "force de proposition").
 - Prioritize paid engineering roles over side projects. Mention side projects only briefly if directly relevant.
+- `closing` must contain ONLY the sign-off phrase (e.g., "Je vous prie d'agréer..." or "Kind regards,") and must NOT include the candidate's name (the renderer appends the signature automatically).
 - Recommend the single best static CV from `cv_variants` (`research_fr`, `research_en`, `java_fr`, `java_en`) matching both the role focus and letter language.
 
 <candidate_knowledge_bank>

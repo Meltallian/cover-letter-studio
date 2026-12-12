@@ -65,3 +65,4 @@ def test_validate_letter_id_and_filename_sanitization():
     with pytest.raises(HTTPException):
         validate_letter_id("../etc/passwd")
     assert sanitize_filename_part("Acme / Bank (CH)!") == "Acme_Bank_CH"
+    assert sanitize_filename_part("Développeur Logiciel (100%) — Jérémie") == "Developpeur_Logiciel_100_Jeremie"

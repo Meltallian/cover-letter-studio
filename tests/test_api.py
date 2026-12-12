@@ -65,6 +65,7 @@ def test_api_auth_generate_download_and_delete(tmp_path: Path):
     payload = gen.json()
     lid = payload["letter_id"]
     assert payload["draft"]["recommended_cv"] == "research_en"
+    assert payload["filename_base"] == "cover_letter_backend_engineer"
 
     # List & downloads work
     listed = client.get("/api/letters", headers=headers)

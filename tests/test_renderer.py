@@ -33,7 +33,7 @@ async def test_render_docx_and_convert_pdf(tmp_path: Path):
             "Je vous soumets ma candidature au poste de développeur Python.",
             "Mon expérience récente sur FastAPI et Podman correspond aux besoins techniques décrits.",
         ],
-        closing="Je reste à disposition pour un entretien.",
+        closing="Je reste à disposition pour un entretien.\n\nAlex Martin",
         recommended_cv="research_fr",
         recommended_cv_reason="Poste Python / recherche en français.",
         fit_notes=["Bon alignement Python et Linux."],
@@ -47,6 +47,8 @@ async def test_render_docx_and_convert_pdf(tmp_path: Path):
     full = "\n".join(p.text for p in doc.paragraphs)
     assert "Alex Martin" in full
     assert "Objet : Candidature - Développeur Python" in full
+    # Appears once in header + once in signature (duplicate trailing signature stripped)
+    assert full.count("Alex Martin") == 2
 
     if shutil.which("soffice"):
         pdf_path = tmp_path / "letter.pdf"

@@ -129,9 +129,8 @@ class LetterService:
         letter_dir.mkdir(parents=True, exist_ok=True)
         os.chmod(letter_dir, 0o700)
 
-        company_slug = sanitize_filename_part(draft.company_name, "Company")
-        name_slug = sanitize_filename_part(knowledge.identity.full_name, "Candidate")
-        filename_base = f"Cover_Letter_{name_slug}_{company_slug}_{draft.language.upper()}"
+        job_slug = sanitize_filename_part(draft.job_title, fallback="position", max_len=64).lower()
+        filename_base = f"cover_letter_{job_slug}"
 
         docx_path = letter_dir / f"{filename_base}.docx"
         pdf_path = letter_dir / f"{filename_base}.pdf"

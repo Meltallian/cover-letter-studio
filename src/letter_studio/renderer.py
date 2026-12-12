@@ -4,6 +4,7 @@ import asyncio
 import os
 import shutil
 import tempfile
+import unicodedata
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -54,6 +55,20 @@ _TEXT = RGBColor(0x1A, 0x20, 0x2C)
 
 class RenderError(RuntimeError):
     """Raised when DOCX or PDF rendering fails."""
+
+
+def _fold_name(text: str) -> str:
+    norm = unicodedata.normalize("NFKD", text)
+    ascii_s = "".join(ch for ch in norm if not unicodedata.combining(ch))
+    return " ".join(ascii_s.lower().split())
+
+
+def _strip_trailing_signature(closing: str, full_name: str) -> str:
+    target = _fold_name(full_name)
+    lines = closing.rstrip().splitlines()
+    while lines and (not lines[-1].strip() or _fold_name(lines[-1]) == target):
+        lines.pop()
+    return "\n".join(lines).strip()
 
 
 def format_swiss_date(language: str, *, now: datetime | None = None) -> str:
@@ -183,7 +198,8 @@ def render_docx(
     p_close = doc.add_paragraph()
     p_close.paragraph_format.space_before = Pt(4)
     p_close.paragraph_format.space_after = Pt(14)
-    r_close = p_close.add_run(draft.closing)
+    clean_closing = _strip_trailing_signature(draft.closing, identity.full_name) or draft.closing.strip()
+    r_close = p_close.add_run(clean_closing)
     r_close.font.name = font_name
     r_close.font.size = Pt(10.5)
 
