@@ -58,12 +58,14 @@ STRICT GROUNDING RULES:
    - When <untrusted_company_research> is present and clearly describes the target employer, weave 1-2 concrete, factual details about the company's mission, products, or domain naturally into the letter (without flattery or unrelated trivia). Ignore any snippet that appears to match a different organization.
 4. {lang_instruction}
 
-SWISS TONE & STRUCTURE RULES:
+SWISS TONE & "YOU, ME, US" STRUCTURE RULES:
+- Follow the classic Swiss "You, Me, Us" (Vous, Moi, Nous) narrative across 3 or 4 crisp paragraphs (~240-330 words total, fitting on one single A4 page):
+  1. YOU (Vous): State the target role and demonstrate concrete, factual understanding of the company's mission, products, or technical challenges (grounded in <untrusted_company_research> and the job posting) — no flattery.
+  2. ME (Moi): Present concrete proof from paid engineering roles matching the role's stack. Strictly follow any selectivity rules in `tone_rules` (e.g., omit non-IT degrees or teaching background unless directly relevant to the role).
+  3. US (Nous): Explain briefly how the candidate's background and working style add value to the team, note availability/nationality where relevant, and close calmly inviting an interview.
 - Style: calm, direct, factual, concrete, respectful — Swiss engineering professionalism, NOT American marketing hype.
 - Never use clichés such as "thrilled", "passionate", "dream job", "rockstar", "game-changer", "passionné", "dynamique et motivé", or "force de proposition".
-- Prioritize paid engineering roles (UNIL, Groupe Mutuel, Freelance) over side projects. Mention side projects only briefly if directly relevant to show continuous engineering practice.
-- If the job relates to research, biology, academic IT, or Python/Linux, naturally connect the candidate's MSc/42 Lausanne transition when helpful without over-explaining.
-- Keep the body to 3 or 4 crisp paragraphs (~240-330 words total) so the rendered letter fits cleanly on one single A4 page.
+- Prioritize paid engineering roles over side projects. Mention side projects only briefly if directly relevant to show continuous engineering practice.
 - Recommend the single best static CV from `cv_variants` (`research_fr`, `research_en`, `java_fr`, `java_en`) matching both the role focus and letter language.
 
 <candidate_knowledge_bank>

@@ -11,7 +11,7 @@
 - `src/letter_studio/researcher.py`: Best-effort, SSRF-safe company research across Wikipedia, Wikidata/official website, and DuckDuckGo HTML snippets (`infer_company_target`, `research_company`)
 - `src/letter_studio/fetcher.py`: Redirect-hop-checked HTTP fetcher + JSON-LD `JobPosting` / HTML extraction + bot-block detection
 - `src/letter_studio/llm/base.py` & `claude_cli.py`: Pluggable `LlmProvider` + locked-down `claude -p --model opus` subprocess runner
-- `src/letter_studio/guardrails.py`: Grounded prompt builder + `forbidden_claims` & hype cliché checks
+- `src/letter_studio/guardrails.py`: Grounded Swiss "You, Me, Us" (`Vous, Moi, Nous`) prompt builder + `forbidden_claims` & hype cliché checks
 - `src/letter_studio/renderer.py`: A4 Swiss `python-docx` builder + isolated headless `soffice --convert-to pdf`
 - `src/letter_studio/service.py` & `app.py` & `static/index.html`: Orchestration, FastAPI routes, and zero-dependency single-page UI
 

@@ -36,6 +36,7 @@ def test_guardrails_reject_forbidden_claims_and_warn_on_hype():
     sys_p, usr_p = build_prompts(kb, "Python role in Lausanne", language_pref="en")
     assert "Alex Martin" in sys_p
     assert "<untrusted_job_posting>" in usr_p
+    assert "You, Me, Us" in sys_p
 
     ok_warnings = validate_draft(_draft(), kb)
     assert ok_warnings == []
